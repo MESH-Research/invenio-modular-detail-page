@@ -22,7 +22,7 @@ export const useGlobusAccessStatus = (endpointId) => {
 
     const hasRedirected = sessionStorage.getItem("globus_auth_redirected");
 
-    apiClient.get('/globus/endpoints')
+    apiClient.get('/api/globus/endpoints')
       .then(() => {
         if (hasRedirected) sessionStorage.removeItem("globus_auth_redirected");
         if (isMounted) checkUserCollectionAccess();
