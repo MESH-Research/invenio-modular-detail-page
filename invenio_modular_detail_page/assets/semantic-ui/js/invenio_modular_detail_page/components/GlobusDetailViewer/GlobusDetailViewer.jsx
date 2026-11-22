@@ -2,11 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Message, Icon, Loader } from "semantic-ui-react";
 import { FilePreview } from "../FilePreview";
 import { useGlobusAccessStatus, GLOBUS_LOADING_STATES } from "./useGlobusAccessStatus";
-import { FileTree } from "@templates/custom_fields/RemoteDataCollectionField"; 
+import { FileTree } from "@templates/custom_fields/remote_collection_components/FileTree";
 
 const GlobusDetailViewer = (props) => {
   const { endpointId } = props;
-  
+
   const { status, rootFiles, error } = useGlobusAccessStatus(endpointId);
 
   useEffect(() => {
@@ -31,7 +31,10 @@ const GlobusDetailViewer = (props) => {
         <Icon name="warning sign" />
         <Message.Content>
           <Message.Header>Authentication Failed</Message.Header>
-          <p>We could not authenticate your Globus session. Please try logging in again to view these files.</p>
+          <p>
+            We could not authenticate your Globus session. Please try logging in again to view these
+            files.
+          </p>
         </Message.Content>
       </Message>
     );
@@ -43,7 +46,8 @@ const GlobusDetailViewer = (props) => {
           <Message.Content>
             <Message.Header>Permission Denied</Message.Header>
             <p>
-              {error || "You do not have permission to view the file tree for this Globus collection. Please contact the collection owner to request access."}
+              {error ||
+                "You do not have permission to view the file tree for this Globus collection. Please contact the collection owner to request access."}
             </p>
           </Message.Content>
         </Message>
@@ -53,12 +57,11 @@ const GlobusDetailViewer = (props) => {
     );
   } else if (status === GLOBUS_LOADING_STATES.READY) {
     content = (
-      <div className="ui segment globus-details-segment" style={{ marginTop: "15px", padding: "20px" }}>
-        <FileTree
-          initialFiles={rootFiles}
-          endpointId={endpointId}
-          fieldPath="globus_detail_tree"
-        />
+      <div
+        className="ui segment globus-details-segment"
+        style={{ marginTop: "15px", padding: "20px" }}
+      >
+        <FileTree initialFiles={rootFiles} endpointId={endpointId} fieldPath="globus_detail_tree" />
       </div>
     );
   }
