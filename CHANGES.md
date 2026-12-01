@@ -6,10 +6,18 @@
 
 # Changes
 
-## Unreleased
+## 0.5.0 (2026-12-01)
+
+- **Google Scholar support**: Reintroduces hidden plain-html metadata on the
+  initial page load so that legitimate crawler bots for Google Scholar find the
+  information the need before React loads the dynamic detail page app. To avoid
+  a flash of unstyled content we hide this visually using css.
+
+## 0.4.0
 
 - Added new file selector menu on the main content page
-- Sidebar subjects (including keywords) clamp to ~8rem with animated Show more / Show less
+- Sidebar subjects (including keywords) clamp to ~8rem with animated Show more /
+  Show less
 - Resource type label in sidebar details links to a facet search for that type
 - Content tab shows a prominent info message with external content URL(s) for
   metadata-only records (in place of file preview), and clamps the description

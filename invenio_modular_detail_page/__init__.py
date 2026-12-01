@@ -9,6 +9,6 @@
 
 from .ext import InvenioModularDetailPage
 
-__version__ = "0.3.1-dev1"
+__version__ = "0.5.0"
 
 __all__ = ("__version__", "InvenioModularDetailPage")

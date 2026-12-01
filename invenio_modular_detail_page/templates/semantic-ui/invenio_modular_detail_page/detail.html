@@ -44,7 +44,7 @@
 {%- set show_record_management_menu = can_manage_record and (not is_preview or is_preview_submission_request) %}
 {%- set allow_user_requests = false -%}
 {%- set allow_guest_requests = false -%}
-{%- set accept_conditions_text = '' -%}
+{%- set accept_conditions_text = "" -%}
 {%- if record.parent.access.settings %}
   {%- set allow_user_requests = not current_user.is_anonymous and record.parent.access.settings.allow_user_requests %}
   {%- set allow_guest_requests = current_user.is_anonymous and record.parent.access.settings.allow_guest_requests %}
@@ -128,7 +128,7 @@
          data-is-draft='{{ is_draft | tojson }}'
          data-landing-urls='{{ config["LANDING_URLS"] | tojson }}'
          data-localized-stats='{{ localized_stats | tojson }}'
-         data-detail-display-type-to-family='{{ config.get("DETAIL_DISPLAY_TYPE_TO_FAMILY", {}) | tojson }}'
+         data-detail-display-type-to-family='{{ config.get('DETAIL_DISPLAY_TYPE_TO_FAMILY', {}) | tojson }}'
          data-main-sections='{{ config["MODULAR_DETAIL_PAGE_MAIN_SECTIONS"] | tojson }}'
          data-pending-communities-search-config='{{ search_app_rdm_record_requests_config(app_id="InvenioAppRdm.RecordRequests", endpoint=record.links.requests) | tojson }}'
          data-permissions='{{ permissions | tojson }}'
@@ -155,7 +155,34 @@
          data-user-anonymous='{{ current_user.is_anonymous | tojson }}'
          data-user-email='{{ access_request_email | tojson }}'
          data-user-full-name='{{ access_request_full_name | tojson }}'
-         data-user-avatar='{{ user_avatar | default("", true) | tojson }}'></div>
+         data-user-avatar='{{ user_avatar | default("", true) | tojson }}'>
+      {# SSR bibliographic fallback for crawlers. ReactDOM.render replaces this content on mount. #}
+      {%- set metadata = record_ui.metadata if record_ui and record_ui.metadata else record.metadata -%}
+      <div id="record-ssr-fallback" class="sixteen wide column" aria-hidden="true">
+        <section id="record-title-section"
+                 aria-label="{{ _("Record title and creators") }}">
+          <h1 id="record-title" class="wrap-overflowing-text">{{ metadata.title }}</h1>
+          {%- if record_ui.ui and (record_ui.ui.creators or record_ui.ui.contributors) %}
+            <section id="creatibutors" aria-label="{{ _("Creators and contributors") }}">
+              {%- include "invenio_app_rdm/records/details/creatibutors.html" %}
+            </section>
+          {%- endif %}
+        </section>
+        {%- include "invenio_app_rdm/records/details/description.html" %}
+        {%- if permissions.can_read_files and files and record.files.enabled %}
+          <section id="record-files-ssr" aria-label="{{ _("Files") }}">
+            <h2>{{ _("Files") }}</h2>
+            <ul>
+              {%- for file in files|selectattr("status", "equalto", "completed") %}
+                <li>
+                  <a href="{{ url_for('invenio_app_rdm_records.record_file_download', pid_value=record.id, filename=file.key) }}">{{ file.key }}</a>
+                </li>
+              {%- endfor %}
+            </ul>
+          </section>
+        {%- endif %}
+      </div>
+    </div>
   </div>
 {%- endblock page_body %}
 {%- block javascript %}

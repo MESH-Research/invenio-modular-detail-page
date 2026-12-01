@@ -1,6 +1,6 @@
 # Invenio Modular Detail Page
 
-Version 0.3.1-dev1
+Version 0.5.0
 
 An InvenioRDM extension supplying a modular, React-based record detail page
 
