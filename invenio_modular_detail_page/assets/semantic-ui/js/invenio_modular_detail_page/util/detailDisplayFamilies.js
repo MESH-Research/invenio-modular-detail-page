@@ -31,6 +31,15 @@ const FALLBACK_DETAIL_DISPLAY_TYPE_TO_FAMILY = {
   "instructionalResource-lessonPlan": "instructional",
   "instructionalResource-curriculum": "instructional",
   "instructionalResource-other": "instructional",
+  audiovisual: "audiovisual",
+  "audiovisual-audioRecording": "audiovisual",
+  "audiovisual-documentary": "audiovisual",
+  "audiovisual-interviewRecording": "audiovisual",
+  "audiovisual-musicalRecording": "audiovisual",
+  "audiovisual-other": "audiovisual",
+  "audiovisual-performance": "audiovisual",
+  "audiovisual-podcastEpisode": "audiovisual",
+  "audiovisual-videoRecording": "audiovisual",
 };
 
 const DEFAULT_FAMILY = "default";

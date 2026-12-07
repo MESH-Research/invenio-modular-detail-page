@@ -6,6 +6,24 @@
 
 # Changes
 
+## 0.5.1 (2026-12-07)
+
+- File Preview: Auto-size iframe height for image previews by measuring the
+  loaded image content. Expand iframe on audio preview errors so Video.js error
+  messages are readable.
+- Publishing Details: New "Department" panel (kcr:institution_department) for
+  non-thesis records.
+- Publishing Details: Improved duration/sizes detection — added abbreviations
+  (mins, sec, hrs, etc.) and case-insensitive matching. Audiovisual resource
+  types always label metadata.sizes as Duration.
+- Publishing Details: Fixed truthiness guards on .filter() → .some() for
+  identifiers and added .length checks for formats, languages, and media (empty
+  arrays are truthy in JS).
+- Creatibutors: Email identifier links no longer include "profile" in their
+  aria-label/title (they link to mailto, not a profile page).
+- Display Families: Mapped all audiovisual and audiovisual-\* resource types to
+  the "audiovisual" display family.
+
 ## 0.5.0 (2026-12-01)
 
 - **Google Scholar support**: Reintroduces hidden plain-html metadata on the

@@ -17,37 +17,42 @@ const CreatibutorIcons = ({ creatibutor, schemeInfo, textLabel = false }) => {
   return (
     <>
       {!!ids
-        ? ids.map(({ scheme, identifier }) => (
-            <a
-              href={`${schemeInfo[scheme][2]}${identifierForUrl(scheme, identifier)}`}
-              className={`no-text-decoration ${scheme}-icon-link identifier-icon-link`}
-              key={`${scheme}-${identifier}`}
-              aria-label={`${creatibutor.person_or_org.name}'s ${
-                schemeInfo[scheme][0]
-              } ${i18next.t("profile")}`}
-            >
-              {scheme.toLowerCase() === "email" ? (
-                <Icon
-                  name="mail outline"
-                  aria-label={`${creatibutor.person_or_org.name}'s email`}
-                  alt={`${creatibutor.person_or_org.name}'s email`}
-                  className="mr-5 inline-id-icon"
-                />
-              ) : (
-                <img
-                  className={`mr-5 inline-id-icon ${scheme}`}
-                  src={schemeInfo[scheme][1]}
-                  alt={`${schemeInfo[scheme][0]} icon`}
-                  title={`${creatibutor.person_or_org.name}'s ${
-                    schemeInfo[scheme][0]
-                  } ${i18next.t("profile")}`}
-                />
-              )}
-              {!!textLabel ? (
-                <span className="mr-5">{`${schemeInfo[scheme][0]} ${i18next.t("profile")}`}</span>
-              ) : null}
-            </a>
-          ))
+        ? ids.map(({ scheme, identifier }) => {
+            const schemeLabel = schemeInfo[scheme][0];
+            const isEmail = scheme.toLowerCase() === "email";
+            const linkLabel = isEmail
+              ? `${creatibutor.person_or_org.name}'s ${schemeLabel}`
+              : `${creatibutor.person_or_org.name}'s ${schemeLabel} ${i18next.t("profile")}`;
+            const textLinkLabel = isEmail
+              ? schemeLabel
+              : `${schemeLabel} ${i18next.t("profile")}`;
+
+            return (
+              <a
+                href={`${schemeInfo[scheme][2]}${identifierForUrl(scheme, identifier)}`}
+                className={`no-text-decoration ${scheme}-icon-link identifier-icon-link`}
+                key={`${scheme}-${identifier}`}
+                aria-label={linkLabel}
+              >
+                {isEmail ? (
+                  <Icon
+                    name="mail outline"
+                    aria-label={`${creatibutor.person_or_org.name}'s email`}
+                    alt={`${creatibutor.person_or_org.name}'s email`}
+                    className="mr-5 inline-id-icon"
+                  />
+                ) : (
+                  <img
+                    className={`mr-5 inline-id-icon ${scheme}`}
+                    src={schemeInfo[scheme][1]}
+                    alt={`${schemeLabel} icon`}
+                    title={linkLabel}
+                  />
+                )}
+                {!!textLabel ? <span className="mr-5">{textLinkLabel}</span> : null}
+              </a>
+            );
+          })
         : ""}
       {!!ids && creatibutor.person_or_org.type == "organizational" ? <Icon name="group" /> : ""}
     </>

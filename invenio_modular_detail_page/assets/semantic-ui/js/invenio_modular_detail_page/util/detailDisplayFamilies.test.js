@@ -22,6 +22,9 @@ describe("resolveDisplayFamily", () => {
     expect(resolveDisplayFamily("instructionalResource-syllabus")).toBe(
       "instructional",
     );
+    expect(resolveDisplayFamily("audiovisual-podcastEpisode")).toBe(
+      "audiovisual",
+    );
   });
 
   it("returns default for unknown or missing types", () => {

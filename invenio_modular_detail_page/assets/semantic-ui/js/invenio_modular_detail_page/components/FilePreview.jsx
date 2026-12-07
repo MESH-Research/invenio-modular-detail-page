@@ -6,6 +6,123 @@ import { AccessRequestPanel } from "./AccessRequestPanel";
 import { FileListDropdownMenu } from "./FileList.jsx";
 import { getFileTypeIconName } from "../util";
 
+/** Extensions rendered by the simple-image previewer (iframe hosts an `<img>`). */
+const PREVIEW_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "gif", "webp"]);
+
+/** Audio extensions that use the short Video.js player (capped by CSS max-height). */
+const PREVIEW_AUDIO_EXTENSIONS = new Set(["mp3", "wav", "aac", "ogg", "flac"]);
+
+/**
+ * Size a same-origin preview iframe to its simple-image content.
+ *
+ * Iframes with CSS `height: auto` collapse to the browser default (~150px);
+ * measure the loaded image (or document) and set an explicit pixel height.
+ *
+ * @param {HTMLIFrameElement} iframe
+ * @returns {(() => void) | undefined} Cleanup for pending image load listeners.
+ */
+function sizeIframeToPreviewImage(iframe) {
+  let doc;
+  try {
+    doc = iframe.contentDocument || iframe.contentWindow?.document;
+  } catch {
+    return undefined;
+  }
+  if (!doc) {
+    return undefined;
+  }
+
+  const img = doc.querySelector("img.previewer-simple-image, img");
+  if (!img) {
+    return undefined;
+  }
+
+  const applyHeight = () => {
+    const measured = Math.ceil(
+      Math.max(
+        img.getBoundingClientRect().height,
+        img.offsetHeight,
+        doc.documentElement?.scrollHeight || 0,
+        doc.body?.scrollHeight || 0
+      )
+    );
+    if (measured > 0) {
+      iframe.style.height = `${measured}px`;
+    }
+  };
+
+  if (img.complete && img.naturalHeight > 0) {
+    applyHeight();
+    return undefined;
+  }
+
+  img.addEventListener("load", applyHeight);
+  return () => img.removeEventListener("load", applyHeight);
+}
+
+/**
+ * Expand a short audio preview iframe when Video.js / media loading fails.
+ *
+ * Success stays at the CSS `max-height: 8rem` player strip; on error, lift the
+ * cap so the Video.js error message is readable.
+ *
+ * @param {HTMLIFrameElement} iframe
+ * @returns {(() => void) | undefined} Cleanup for listeners / observers.
+ */
+function expandIframeOnAudioPreviewError(iframe) {
+  let doc;
+  try {
+    doc = iframe.contentDocument || iframe.contentWindow?.document;
+  } catch {
+    return undefined;
+  }
+  if (!doc) {
+    return undefined;
+  }
+
+  const applyErrorSizing = () => {
+    iframe.classList.add("preview-media-error");
+    iframe.style.maxHeight = "none";
+    const measured = Math.ceil(
+      Math.max(
+        doc.documentElement?.scrollHeight || 0,
+        doc.body?.scrollHeight || 0,
+        220
+      )
+    );
+    iframe.style.height = `${measured}px`;
+  };
+
+  const cleanups = [];
+
+  const media = doc.querySelector("audio, video");
+  if (media) {
+    const onMediaError = () => applyErrorSizing();
+    media.addEventListener("error", onMediaError);
+    cleanups.push(() => media.removeEventListener("error", onMediaError));
+    // Already failed before we attached (e.g. CSP block on first request).
+    if (media.error) {
+      applyErrorSizing();
+    }
+  }
+
+  const playerEl = doc.querySelector(".video-js");
+  if (playerEl) {
+    if (playerEl.classList.contains("vjs-error")) {
+      applyErrorSizing();
+    }
+    const observer = new MutationObserver(() => {
+      if (playerEl.classList.contains("vjs-error")) {
+        applyErrorSizing();
+      }
+    });
+    observer.observe(playerEl, { attributes: true, attributeFilter: ["class"] });
+    cleanups.push(() => observer.disconnect());
+  }
+
+  return cleanups.length ? () => cleanups.forEach((fn) => fn()) : undefined;
+}
+
 /** Component for previewing selected record files.
  *
  * Used on the files tab as well as for the main content tab preview.
@@ -84,12 +201,25 @@ const FilePreview = ({
     if (!iframe) {
       return;
     }
-    const onLoad = () => setLoading(false);
+    // Clear prior image / media-error sizing when switching files / preview URLs.
+    iframe.style.height = "";
+    iframe.style.maxHeight = "";
+    iframe.classList.remove("preview-media-error");
+    let removeContentListeners;
+    const onLoad = () => {
+      setLoading(false);
+      if (PREVIEW_IMAGE_EXTENSIONS.has(fileExtension)) {
+        removeContentListeners = sizeIframeToPreviewImage(iframe);
+      } else if (PREVIEW_AUDIO_EXTENSIONS.has(fileExtension)) {
+        removeContentListeners = expandIframeOnAudioPreviewError(iframe);
+      }
+    };
     iframe.addEventListener("load", onLoad);
     return () => {
       iframe.removeEventListener("load", onLoad);
+      removeContentListeners?.();
     };
-  }, [previewUrl, iframeReady]);
+  }, [previewUrl, iframeReady, fileExtension]);
 
   const handleMenuItemClick = (e, { value }) => {
     e.preventDefault();

@@ -10,24 +10,50 @@ import { imprintDisplayForRecord } from "../util/imprintDisplay";
 import { useMeasuredHeightAnimation } from "../util/useMeasuredHeightAnimation";
 import { Analytics } from "./Analytics";
 
+/**
+ * Heuristic: treat a `metadata.sizes` string as a duration value.
+ *
+ * Matches common deposit placeholders such as `30 min` as well as longer
+ * unit words. Used when the resource type is not an audiovisual family type.
+ *
+ * @param {string} size
+ * @returns {boolean}
+ */
 function isDuration(size) {
+  if (typeof size !== "string" || !size) {
+    return false;
+  }
+  const normalized = size.toLowerCase();
+  // Word-ish units first; then common abbreviations from the deposit form.
   const durationUnits = [
-    "minutes",
-    "hours",
-    "days",
-    "weeks",
-    "months",
-    "years",
     "milliseconds",
-    "seconds",
     "minutes",
+    "seconds",
+    "months",
+    "weeks",
+    "years",
     "hours",
     "days",
-    "weeks",
-    "months",
-    "years",
+    "mins",
+    "min",
+    "secs",
+    "sec",
+    "hrs",
+    "hr",
+    "ms",
   ];
-  return durationUnits.some((unit) => size.includes(unit));
+  return durationUnits.some((unit) => normalized.includes(unit));
+}
+
+/**
+ * @param {string|null|undefined} resourceTypeId
+ * @returns {boolean}
+ */
+function isAudiovisualResourceType(resourceTypeId) {
+  return (
+    typeof resourceTypeId === "string" &&
+    (resourceTypeId === "audiovisual" || resourceTypeId.startsWith("audiovisual-"))
+  );
 }
 
 function getCustomFieldComponents({ sectionFields, customFields, detailOrder }) {
@@ -424,7 +450,8 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("Alternate identifiers"),
-      value: record.metadata.identifiers?.filter((id) => id.scheme !== "url") ? (
+      // `.filter()` always returns an array; empty arrays are truthy in JS.
+      value: record.metadata.identifiers?.some((id) => id.scheme !== "url") ? (
         <AlternateIdentifiers
           alternateIdentifiers={record.metadata.identifiers}
           identifierSchemes={identifierSchemes}
@@ -467,6 +494,13 @@ const getDetailsComponents = ({
       title: i18next.t("Discipline"),
       value: record.custom_fields["kcr:discipline"]
         ? record.custom_fields["kcr:discipline"]
+        : null,
+    },
+    {
+      // Non-thesis "Discipline details" panel (thesis uses Awarding department).
+      title: i18next.t("Department"),
+      value: record.custom_fields["kcr:institution_department"]
+        ? record.custom_fields["kcr:institution_department"]
         : null,
     },
     {
@@ -577,17 +611,21 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("Formats"),
-      value: record.metadata.formats ? record.metadata.formats.join(", ") : null,
+      value: record.metadata.formats?.length
+        ? record.metadata.formats.join(", ")
+        : null,
     },
     {
       title: i18next.t("Languages"),
-      value: record.ui.languages
+      value: record.ui.languages?.length
         ? record.ui.languages.map(({ title_l10n }) => title_l10n).join(", ")
         : null,
     },
     {
       title: i18next.t("Media and materials"),
-      value: record.custom_fields["kcr:media"] ? record.custom_fields["kcr:media"].join(",") : null,
+      value: record.custom_fields["kcr:media"]?.length
+        ? record.custom_fields["kcr:media"].join(", ")
+        : null,
     },
     {
       title: i18next.t("Programming languages"),
@@ -651,18 +689,32 @@ const getDetailsComponents = ({
       value: record.custom_fields["kcr:series"] ? record.custom_fields["kcr:series"] : null,
     },
     {
-      title: i18next.t("Sizes"), // FIXME: Hack because the size field is used for both sizes and duration
-      value:
-        record.metadata.sizes && !record.metadata.sizes.find((size) => isDuration(size))
-          ? record.metadata.sizes.join(", ")
-          : null,
+      // Audiovisual types always label metadata.sizes as Duration; other types
+      // fall back to a value heuristic (e.g. "30 min" vs "32 cm").
+      title: i18next.t("Sizes"),
+      value: (() => {
+        const sizes = record.metadata.sizes;
+        if (!sizes?.length) {
+          return null;
+        }
+        const asDuration =
+          isAudiovisualResourceType(record.metadata?.resource_type?.id) ||
+          sizes.some((size) => isDuration(size));
+        return asDuration ? null : sizes.join(", ");
+      })(),
     },
     {
-      title: i18next.t("Duration"), // FIXME: Hack because the size field is used for both sizes and duration
-      value:
-        record.metadata.sizes && record.metadata.sizes.find((size) => isDuration(size))
-          ? record.metadata.sizes.join(", ")
-          : null,
+      title: i18next.t("Duration"),
+      value: (() => {
+        const sizes = record.metadata.sizes;
+        if (!sizes?.length) {
+          return null;
+        }
+        const asDuration =
+          isAudiovisualResourceType(record.metadata?.resource_type?.id) ||
+          sizes.some((size) => isDuration(size));
+        return asDuration ? sizes.join(", ") : null;
+      })(),
     },
     {
       title: i18next.t("Sponsoring institution"),
@@ -672,7 +724,8 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("URLs"),
-      value: record.metadata.identifiers?.filter((id) => id.scheme === "url") ? (
+      // `.filter()` always returns an array; empty arrays are truthy in JS.
+      value: record.metadata.identifiers?.some((id) => id.scheme === "url") ? (
         <URLs identifiers={record.metadata.identifiers} />
       ) : null,
     },
@@ -690,7 +743,8 @@ const getDetailsComponents = ({
 
   const filteredDetailsInfo = detailsInfo.filter(
     ({ title, value }) =>
-      (typeof value === "string" || React.isValidElement(value)) && detailOrder.includes(title)
+      ((typeof value === "string" && value) || React.isValidElement(value)) &&
+      detailOrder.includes(title)
   );
   const sortedDetailsInfo = filteredDetailsInfo.toSorted(
     (a, b) => detailOrder.indexOf(a.title) - detailOrder.indexOf(b.title)
@@ -930,7 +984,7 @@ function PublishingDetailsAccordionPanel({
           contentActive ? " active" : ""
         }${isAnimating ? " details-height-animating" : ""}`}
       >
-        <dl className="details-list mt-0 rel-pt-1 rel-pr-1 rel-pb-1 rel-pl-1">
+        <dl className="details-list mt-0 pt-0 rel-pr-1 rel-pb-1 rel-pl-1">
           {content.content.map((component) => component)}
         </dl>
       </div>
