@@ -23,9 +23,7 @@ const CreatibutorIcons = ({ creatibutor, schemeInfo, textLabel = false }) => {
             const linkLabel = isEmail
               ? `${creatibutor.person_or_org.name}'s ${schemeLabel}`
               : `${creatibutor.person_or_org.name}'s ${schemeLabel} ${i18next.t("profile")}`;
-            const textLinkLabel = isEmail
-              ? schemeLabel
-              : `${schemeLabel} ${i18next.t("profile")}`;
+            const textLinkLabel = isEmail ? schemeLabel : `${schemeLabel} ${i18next.t("profile")}`;
 
             return (
               <a
@@ -72,8 +70,7 @@ const Creatibutor = ({
     extra_props["data-tooltip"] = creatibutor.affiliations.map((a) => a[1]).join("; ");
   }
   const hasFollowingProfileLinks =
-    !!show_ids &&
-    identifiersList(creatibutor?.person_or_org?.identifiers).length > 0;
+    !!show_ids && identifiersList(creatibutor?.person_or_org?.identifiers).length > 0;
   return (
     <dd className="creatibutor-wrap separated">
       <List.Content as={"span"} className="creatibutor-name">
@@ -189,7 +186,7 @@ const CreatibutorCard = ({
   metadataField = "creators",
 }) => {
   return (
-    <Card fluid>
+    <Card fluid className="m-0">
       <Card.Content className="pb-5">
         <Card.Header>
           <Creatibutor
@@ -221,9 +218,11 @@ const CreatibutorCard = ({
             creator.affiliations.map((a) => <small className="creator-affiliation">{a[1]}</small>)}
         </Card.Description>
       </Card.Content>
-      <Card.Content extra className="mt-0 pt-5">
-        <CreatibutorIcons creatibutor={creator} schemeInfo={schemeInfo} textLabel={true} />
-      </Card.Content>
+      {identifiersList(creator.person_or_org?.identifiers).length > 0 && (
+        <Card.Content extra className="mt-0 pt-5">
+          <CreatibutorIcons creatibutor={creator} schemeInfo={schemeInfo} textLabel={true} />
+        </Card.Content>
+      )}
     </Card>
   );
 };
