@@ -25,6 +25,9 @@ describe("resolveDisplayFamily", () => {
     expect(resolveDisplayFamily("audiovisual-podcastEpisode")).toBe(
       "audiovisual",
     );
+    expect(resolveDisplayFamily("presentation-conferencePaper")).toBe(
+      "presentation",
+    );
   });
 
   it("returns default for unknown or missing types", () => {

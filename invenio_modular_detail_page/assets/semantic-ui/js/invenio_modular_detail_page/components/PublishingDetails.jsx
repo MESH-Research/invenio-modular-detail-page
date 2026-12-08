@@ -409,6 +409,32 @@ const Volumes = ({ volumes }) => {
   );
 };
 
+/**
+ * Format `kcr:book_series` entries for the details list.
+ *
+ * @param {object} props
+ * @param {Array<{ series_title?: string, series_volume?: string }>} props.series
+ */
+const BookSeries = ({ series }) => {
+  const entries = (Array.isArray(series) ? series : []).filter(
+    (entry) => entry?.series_title || entry?.series_volume
+  );
+  if (!entries.length) {
+    return null;
+  }
+  return (
+    <React.Fragment key="book-series">
+      <dt className="ui tiny header">{i18next.t("Series")}</dt>
+      {entries.map(({ series_title: title, series_volume: volume }, index) => {
+        const line = [title, volume ? `vol. ${volume}` : null]
+          .filter(Boolean)
+          .join(", ");
+        return <dd key={`${title || "series"}-${volume || index}`}>{line}</dd>;
+      })}
+    </React.Fragment>
+  );
+};
+
 /** Function to get the list of publication details for display.
  *
  * @param {*} record The record object
@@ -686,7 +712,11 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("Series"),
-      value: record.custom_fields["kcr:series"] ? record.custom_fields["kcr:series"] : null,
+      value: record.custom_fields["kcr:book_series"]?.some(
+        (entry) => entry?.series_title || entry?.series_volume
+      ) ? (
+        <BookSeries series={record.custom_fields["kcr:book_series"]} />
+      ) : null,
     },
     {
       // Audiovisual types always label metadata.sizes as Duration; other types
@@ -794,13 +824,23 @@ const ConferenceDetailSection = ({ conference }) => {
     conference.session_part,
   ];
   conferencePieces = conferencePieces.filter((piece) => piece);
+  const eventBody =
+    conferencePieces.length > 0 ? (
+      <>
+        {titlePiece}, {conferencePieces.join(", ")}
+      </>
+    ) : (
+      titlePiece
+    );
 
   return (
     <>
-      <dt className="ui tiny header">Event</dt>
-      <dd>
-        {titlePiece}, {conferencePieces.join(", ")}
-      </dd>
+      {conference.title && (
+        <>
+          <dt className="ui tiny header">Event</dt>
+          <dd>{eventBody}</dd>
+        </>
+      )}
       {conference.url && !conference.title && (
         <>
           <dt className="ui tiny header">Event</dt>

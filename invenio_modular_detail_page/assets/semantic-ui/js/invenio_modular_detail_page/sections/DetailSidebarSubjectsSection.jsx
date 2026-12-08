@@ -5,18 +5,24 @@ import { SubjectHeadings } from "../components/Subjects";
 import Overridable from "react-overridable";
 
 function SidebarSubjectsSection({ record, showKeywords = true, show }) {
-  const subjects = record.metadata.subjects;
+  const subjects = record.metadata?.subjects || [];
 
-  const subjectHeadings = subjects?.filter((subject) => !!subject.scheme);
-  const subjectLabels = subjectHeadings?.map(({ subject }) =>
+  const subjectHeadings = subjects.filter((subject) => !!subject.scheme);
+  const subjectLabels = subjectHeadings.map(({ subject }) =>
     subject.toLowerCase()
   );
 
   const keywords = subjects
-    ?.filter((subject) => !subject.scheme)
-    ?.map(({ subject }) => subject)
-    ?.concat(record.custom_fields["kcr:user_defined_tags"])
-    ?.filter((keyword) => !subjectLabels.includes(keyword?.toLowerCase()));
+    .filter((subject) => !subject.scheme)
+    .map(({ subject }) => subject)
+    .concat(record.custom_fields?.["kcr:user_defined_tags"] || [])
+    .filter(
+      (keyword) =>
+        !!keyword && !subjectLabels.includes(keyword.toLowerCase())
+    );
+
+  const hasSubjectHeadings = subjectHeadings.length > 0;
+  const hasKeywords = showKeywords && keywords.length > 0;
 
   //FIXME: restore optional grouping of subject headings
   // const groupedSubjects = subjectHeadings?.reduce((groups, subject) => {
@@ -27,17 +33,21 @@ function SidebarSubjectsSection({ record, showKeywords = true, show }) {
   //   return groups;
   // }, {});
 
+  if (!hasSubjectHeadings && !hasKeywords) {
+    return null;
+  }
+
   return (
     <Overridable id="InvenioModularDetailPage.SidebarSubjectsSection.layout">
-      {subjectHeadings?.length ? (
-        <div
-          id="subjects"
-          className={`sidebar-container ${show}`}
-          aria-label={i18next.t("Record subject headings")}
-        >
-          <h2 className="ui medium top attached header mt-0">
-            {i18next.t("Subjects")}
-          </h2>
+      <div
+        id="subjects"
+        className={`sidebar-container ${show}`}
+        aria-label={i18next.t("Record subject headings")}
+      >
+        <h2 className="ui medium top attached header mt-0">
+          {i18next.t("Subjects")}
+        </h2>
+        {hasSubjectHeadings ? (
           <SubjectHeadings
             passedClassNames="ui bottom attached segment rdm-sidebar pr-0 pt-0"
             subjectHeadings={subjectHeadings}
@@ -45,10 +55,12 @@ function SidebarSubjectsSection({ record, showKeywords = true, show }) {
             showKeywords={showKeywords}
             collapsible
           />
-        </div>
-      ) : (
-        ""
-      )}
+        ) : (
+          <div className="ui bottom attached segment rdm-sidebar pr-0 pt-0">
+            <Keywords keywords={keywords} />
+          </div>
+        )}
+      </div>
     </Overridable>
   );
 }

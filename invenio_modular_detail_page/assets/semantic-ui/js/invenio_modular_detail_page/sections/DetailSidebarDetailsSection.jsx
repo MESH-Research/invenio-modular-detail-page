@@ -41,11 +41,16 @@ const SidebarDetailsSection = (props) => {
         aria-label={i18next.t("Publication details")}
       >
         {show_heading === true && (
-          <h2 className="ui medium top attached header mt-0">
+          <h2 className="ui medium top attached header mt-0 pb-0">
             {i18next.t("Details")}
           </h2>
         )}
-        <div id="record-details" className="ui segment rdm-sidebar">
+        <div
+          id="record-details"
+          className={`ui segment rdm-sidebar${
+            show_heading === true ? " bottom attached pt-0" : ""
+          }`}
+        >
           <div className="badges-row">
             {record.ui.resource_type &&
               (resourceTypeSearchHref ? (

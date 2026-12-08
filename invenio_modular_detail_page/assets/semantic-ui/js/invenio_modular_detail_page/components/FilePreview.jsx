@@ -12,6 +12,9 @@ const PREVIEW_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "gif", "webp"]);
 /** Audio extensions that use the short Video.js player (capped by CSS max-height). */
 const PREVIEW_AUDIO_EXTENSIONS = new Set(["mp3", "wav", "aac", "ogg", "flac"]);
 
+/** Video extensions previewed with Video.js (full-height player). */
+const PREVIEW_VIDEO_EXTENSIONS = new Set(["mp4", "webm"]);
+
 /**
  * Size a same-origin preview iframe to its simple-image content.
  *
@@ -61,15 +64,65 @@ function sizeIframeToPreviewImage(iframe) {
 }
 
 /**
- * Expand a short audio preview iframe when Video.js / media loading fails.
+ * Replace Video.js's stock error UI with a short message and download link.
  *
- * Success stays at the CSS `max-height: 8rem` player strip; on error, lift the
- * cap so the Video.js error message is readable.
+ * Safari often reports MEDIA_ERR_SRC_NOT_SUPPORTED for MP4 when the signed
+ * object URL serves `application/octet-stream`; the stock "format not
+ * supported" copy is misleading.
+ *
+ * @param {Document} doc Preview iframe document
+ * @param {object} options
+ * @param {string} [options.downloadUrl]
+ * @param {string} options.message
+ * @param {string} options.downloadLabel
+ */
+function replaceVideoJsErrorWithFallback(doc, { downloadUrl, message, downloadLabel }) {
+  if (doc.getElementById("kcworks-preview-media-fallback")) {
+    return;
+  }
+
+  const playerEl = doc.querySelector(".video-js");
+  if (playerEl) {
+    playerEl.style.display = "none";
+  }
+
+  const panel = doc.createElement("div");
+  panel.id = "kcworks-preview-media-fallback";
+  panel.setAttribute("role", "alert");
+  panel.style.cssText =
+    "padding:1.5rem 1rem;text-align:center;font-family:inherit;color:#1b1c1d;";
+
+  const text = doc.createElement("p");
+  text.textContent = message;
+  text.style.cssText = "margin:0 0 1rem;font-size:1rem;";
+  panel.appendChild(text);
+
+  if (downloadUrl) {
+    const link = doc.createElement("a");
+    link.href = downloadUrl;
+    link.textContent = downloadLabel;
+    link.className = "ui primary button";
+    link.setAttribute("download", "");
+    panel.appendChild(link);
+  }
+
+  const mount = doc.querySelector(".preview-container, body") || doc.body;
+  mount.appendChild(panel);
+}
+
+/**
+ * React when Video.js / media loading fails inside a preview iframe.
+ *
+ * Audio: lift the short-player max-height so any error chrome is readable.
+ * Video: hide Video.js's misleading format error and show a download CTA.
  *
  * @param {HTMLIFrameElement} iframe
+ * @param {object} [options]
+ * @param {string} [options.downloadUrl]
+ * @param {boolean} [options.replaceMessage]
  * @returns {(() => void) | undefined} Cleanup for listeners / observers.
  */
-function expandIframeOnAudioPreviewError(iframe) {
+function handleMediaPreviewError(iframe, { downloadUrl, replaceMessage = false } = {}) {
   let doc;
   try {
     doc = iframe.contentDocument || iframe.contentWindow?.document;
@@ -80,14 +133,21 @@ function expandIframeOnAudioPreviewError(iframe) {
     return undefined;
   }
 
-  const applyErrorSizing = () => {
+  const applyFallback = () => {
+    if (replaceMessage) {
+      replaceVideoJsErrorWithFallback(doc, {
+        downloadUrl,
+        message: i18next.t("Preview couldn't be played in this browser."),
+        downloadLabel: i18next.t("Download"),
+      });
+    }
     iframe.classList.add("preview-media-error");
     iframe.style.maxHeight = "none";
     const measured = Math.ceil(
       Math.max(
         doc.documentElement?.scrollHeight || 0,
         doc.body?.scrollHeight || 0,
-        220
+        replaceMessage ? 160 : 220
       )
     );
     iframe.style.height = `${measured}px`;
@@ -97,23 +157,23 @@ function expandIframeOnAudioPreviewError(iframe) {
 
   const media = doc.querySelector("audio, video");
   if (media) {
-    const onMediaError = () => applyErrorSizing();
+    const onMediaError = () => applyFallback();
     media.addEventListener("error", onMediaError);
     cleanups.push(() => media.removeEventListener("error", onMediaError));
     // Already failed before we attached (e.g. CSP block on first request).
     if (media.error) {
-      applyErrorSizing();
+      applyFallback();
     }
   }
 
   const playerEl = doc.querySelector(".video-js");
   if (playerEl) {
     if (playerEl.classList.contains("vjs-error")) {
-      applyErrorSizing();
+      applyFallback();
     }
     const observer = new MutationObserver(() => {
       if (playerEl.classList.contains("vjs-error")) {
-        applyErrorSizing();
+        applyFallback();
       }
     });
     observer.observe(playerEl, { attributes: true, attributeFilter: ["class"] });
@@ -206,12 +266,18 @@ const FilePreview = ({
     iframe.style.maxHeight = "";
     iframe.classList.remove("preview-media-error");
     let removeContentListeners;
+    const downloadUrl = fileToShow?.links?.content;
     const onLoad = () => {
       setLoading(false);
       if (PREVIEW_IMAGE_EXTENSIONS.has(fileExtension)) {
         removeContentListeners = sizeIframeToPreviewImage(iframe);
       } else if (PREVIEW_AUDIO_EXTENSIONS.has(fileExtension)) {
-        removeContentListeners = expandIframeOnAudioPreviewError(iframe);
+        removeContentListeners = handleMediaPreviewError(iframe);
+      } else if (PREVIEW_VIDEO_EXTENSIONS.has(fileExtension)) {
+        removeContentListeners = handleMediaPreviewError(iframe, {
+          downloadUrl,
+          replaceMessage: true,
+        });
       }
     };
     iframe.addEventListener("load", onLoad);
@@ -219,7 +285,7 @@ const FilePreview = ({
       iframe.removeEventListener("load", onLoad);
       removeContentListeners?.();
     };
-  }, [previewUrl, iframeReady, fileExtension]);
+  }, [previewUrl, iframeReady, fileExtension, fileToShow?.links?.content]);
 
   const handleMenuItemClick = (e, { value }) => {
     e.preventDefault();

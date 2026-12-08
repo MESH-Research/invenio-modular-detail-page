@@ -71,11 +71,14 @@ const Creatibutor = ({
   if (show_affiliations && creatibutor.affiliations) {
     extra_props["data-tooltip"] = creatibutor.affiliations.map((a) => a[1]).join("; ");
   }
+  const hasFollowingProfileLinks =
+    !!show_ids &&
+    identifiersList(creatibutor?.person_or_org?.identifiers).length > 0;
   return (
     <dd className="creatibutor-wrap separated">
       <List.Content as={"span"} className="creatibutor-name">
         <a
-          className="ui creatibutor-link mr-10"
+          className={`ui creatibutor-link ${hasFollowingProfileLinks ? "mr-10" : "mr-0"}`}
           href={`../search?q=metadata.${metadataField}.person_or_org.name:"${creatibutor.person_or_org.name}"`}
           {...extra_props}
         >
@@ -91,7 +94,7 @@ const Creatibutor = ({
       ) : (
         ""
       )}
-      {!!show_ids && creatibutor?.person_or_org?.identifiers && (
+      {hasFollowingProfileLinks && (
         <CreatibutorIcons creatibutor={creatibutor} schemeInfo={schemeInfo} />
       )}
     </dd>
@@ -145,7 +148,7 @@ const CreatibutorsShortList = () => {
             <List.Content as={"span"} className="creatibutor-name">
               <button
                 type="button"
-                className="ui button link-button"
+                className="ui button link-button transparent"
                 onClick={() => setExpanded(true)}
                 aria-expanded="false"
               >
@@ -165,7 +168,7 @@ const CreatibutorsShortList = () => {
             <List.Content as={"span"} className="creatibutor-name">
               <button
                 type="button"
-                className="ui button link-button"
+                className="ui button link-button transparent"
                 onClick={() => setExpanded(false)}
                 aria-expanded="true"
               >

@@ -40,6 +40,12 @@ const FALLBACK_DETAIL_DISPLAY_TYPE_TO_FAMILY = {
   "audiovisual-performance": "audiovisual",
   "audiovisual-podcastEpisode": "audiovisual",
   "audiovisual-videoRecording": "audiovisual",
+  presentation: "presentation",
+  "presentation-conferencePaper": "presentation",
+  "presentation-conferencePoster": "presentation",
+  "presentation-presentationText": "presentation",
+  "presentation-slides": "presentation",
+  "presentation-other": "presentation",
 };
 
 const DEFAULT_FAMILY = "default";
