@@ -7,6 +7,7 @@ import {
   buildCreatibutorsList,
   makeSchemeInfo,
   identifierForUrl,
+  creatibutorPersonSearchQuery,
 } from "./CreatibutorsHelper";
 import { DetailContext } from "../contexts/DetailContext";
 
@@ -63,7 +64,6 @@ const Creatibutor = ({
   show_ids = true,
   show_roles,
   schemeInfo,
-  metadataField = "creators",
 }) => {
   let extra_props = {};
   if (show_affiliations && creatibutor.affiliations) {
@@ -76,7 +76,7 @@ const Creatibutor = ({
       <List.Content as={"span"} className="creatibutor-name">
         <a
           className={`ui creatibutor-link ${hasFollowingProfileLinks ? "mr-10" : "mr-0"}`}
-          href={`../search?q=metadata.${metadataField}.person_or_org.name:"${creatibutor.person_or_org.name}"`}
+          href={`../search?q=${creatibutorPersonSearchQuery(creatibutor.person_or_org)}`}
           {...extra_props}
         >
           <span>
@@ -136,7 +136,6 @@ const CreatibutorsShortList = () => {
                 show_affiliations={show_affiliations}
                 show_roles={show_roles}
                 schemeInfo={schemeInfo}
-                metadataField="creators"
               />
             ))
           : ""}
@@ -179,12 +178,7 @@ const CreatibutorsShortList = () => {
   );
 };
 
-const CreatibutorCard = ({
-  creator,
-  show_affiliations,
-  schemeInfo,
-  metadataField = "creators",
-}) => {
+const CreatibutorCard = ({ creator, show_affiliations, schemeInfo }) => {
   return (
     <Card fluid className="m-0">
       <Card.Content className="pb-5">
@@ -195,7 +189,6 @@ const CreatibutorCard = ({
             show_affiliations={show_affiliations}
             show_ids={false}
             schemeInfo={schemeInfo}
-            metadataField={metadataField}
           />
         </Card.Header>
         <Card.Meta>
@@ -258,18 +251,16 @@ const Creatibutors = ({
           key={`creator-${creator.person_or_org.name}-${idx}`}
           show_affiliations={show_affiliations}
           schemeInfo={schemeInfo}
-          metadataField="creators"
         />
       ))}
       {secondaryCreatibutors?.length > 0 && (
-        <div className="secondary-creatibutors mt-10">
+        <div className="secondary-creatibutors m-0">
           {secondaryCreatibutors.map((contributor, idx) => (
             <CreatibutorCard
               creator={contributor}
               key={`contributor-${contributor.person_or_org.name}-${idx}`}
               show_affiliations={show_affiliations}
               schemeInfo={schemeInfo}
-              metadataField="contributors"
             />
           ))}
         </div>

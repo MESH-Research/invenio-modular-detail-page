@@ -6,6 +6,11 @@
 
 # Changes
 
+## 0.5.2 (2026-12-08)
+
+- Creator/contributors: Update search links to use new aliases that try to
+  resolve KC users.
+
 ## 0.5.1 (2026-12-07)
 
 - File Preview:
