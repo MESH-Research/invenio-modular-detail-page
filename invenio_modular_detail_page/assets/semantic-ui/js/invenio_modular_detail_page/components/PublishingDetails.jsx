@@ -56,6 +56,20 @@ function isAudiovisualResourceType(resourceTypeId) {
   );
 }
 
+/**
+ * True for empty or placeholder publisher values that should not be shown.
+ *
+ * @param {unknown} publisher
+ * @returns {boolean}
+ */
+function isHiddenPublisher(publisher) {
+  if (typeof publisher !== "string") {
+    return true;
+  }
+  const normalized = publisher.trim().toLowerCase();
+  return !normalized || normalized === "unknown" || normalized === "unspecified";
+}
+
 function getCustomFieldComponents({ sectionFields, customFields, detailOrder }) {
   if (detailOrder) {
     sectionFields = detailOrder.map(({ section, subsections }) =>
@@ -679,7 +693,12 @@ const getDetailsComponents = ({
       title: i18next.t("Place"),
       value: imprintDisplay.place,
     },
-    { title: i18next.t("Publisher"), value: record.metadata.publisher },
+    {
+      title: i18next.t("Publisher"),
+      value: isHiddenPublisher(record.metadata.publisher)
+        ? null
+        : record.metadata.publisher,
+    },
     {
       title: i18next.t("Published in"),
       value: imprintDisplay.publishedIn,
