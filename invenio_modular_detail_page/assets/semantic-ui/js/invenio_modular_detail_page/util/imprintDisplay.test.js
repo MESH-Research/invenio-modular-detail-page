@@ -6,6 +6,7 @@ import {
   getResourceTypeId,
   imprintDisplayForRecord,
   isUrlLike,
+  publishedInLineForRecord,
 } from "./imprintDisplay";
 
 describe("isUrlLike", () => {
@@ -574,6 +575,102 @@ describe("imprintDisplayForRecord", () => {
       issn: null,
       place: "London",
       suppressPublicationDate: false,
+    });
+  });
+});
+
+describe("publishedInLineForRecord", () => {
+  const fullImprint = {
+    title: "Container Title",
+    pages: "99-101",
+    place: "London",
+    isbn: "978-1-234567-89-0",
+  };
+
+  const recordWith = (resourceTypeId, fields = {}) => ({
+    metadata: {
+      resource_type: { id: resourceTypeId },
+      ...fields.metadata,
+    },
+    custom_fields: fields.custom_fields ?? {},
+  });
+
+  it("returns Published in for journal citations", () => {
+    expect(
+      publishedInLineForRecord(
+        recordWith("textDocument-journalArticle", {
+          custom_fields: {
+            "journal:journal": {
+              title: "Some Journal",
+              volume: "1",
+              issue: "2",
+              pages: "3-4",
+            },
+          },
+          metadata: { publication_date: "2023-05-01" },
+        }),
+      ),
+    ).toEqual({
+      label: "Published in",
+      html: "<em>Some Journal</em>, vol. 1, no. 2, 2023, pp. 3-4",
+    });
+  });
+
+  it("returns Published in for book sections", () => {
+    expect(
+      publishedInLineForRecord(
+        recordWith("textDocument-bookSection", {
+          custom_fields: { "imprint:imprint": fullImprint },
+        }),
+      ),
+    ).toEqual({
+      label: "Published in",
+      html: "<em>Container Title</em>, pp. 99-101",
+    });
+  });
+
+  it("returns In proceedings for proceedings papers", () => {
+    expect(
+      publishedInLineForRecord(
+        recordWith("textDocument-proceedingsPaper", {
+          custom_fields: { "imprint:imprint": fullImprint },
+        }),
+      ),
+    ).toEqual({
+      label: "In proceedings",
+      html: "<em>Container Title</em>, pp. 99-101",
+    });
+  });
+
+  it("returns null when there is no container citation", () => {
+    expect(
+      publishedInLineForRecord(recordWith("textDocument-book", {})),
+    ).toBeNull();
+  });
+
+  it("omits Course and returns Published in only when imprint title exists", () => {
+    expect(
+      publishedInLineForRecord(
+        recordWith("instructionalResource-syllabus", {
+          custom_fields: {
+            "kcr:course_title": "Intro to DH",
+            "imprint:imprint": { place: "Ann Arbor" },
+          },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      publishedInLineForRecord(
+        recordWith("instructionalResource-lessonPlan", {
+          custom_fields: {
+            "kcr:course_title": "Intro to DH",
+            "imprint:imprint": fullImprint,
+          },
+        }),
+      ),
+    ).toEqual({
+      label: "Published in",
+      html: "<em>Container Title</em>, pp. 99-101",
     });
   });
 });

@@ -1,10 +1,9 @@
-.. Copyright (C) 2023 MESH Research.
-
-    Invenio Modular Detail Page is free software; you can redistribute it
-    and/or modify it under the terms of the MIT License; see LICENSE file for
-    more details.
-
 # Changes
+
+## 0.5.3 (2026-12-10)
+
+- **Published-in**: Add central utilities for generating composite publication
+  lines, for use in other parts of the application (like search result items).
 
 ## 0.5.2 (2026-12-08)
 
@@ -29,7 +28,7 @@
     JS).
 - Creatibutors:
   - Email identifier links no longer include "profile" in their aria-label/title
-    (they link to mailto, not a profile page).
+    (they link to mailto, not a profile page.
   - Byline button style cleanup
 - Series: Render kcr:book_series (title/volume) in publication details
 - Sidebar Details: Show attached heading and update its layout

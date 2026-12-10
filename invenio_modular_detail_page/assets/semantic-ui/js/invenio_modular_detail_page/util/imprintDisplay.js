@@ -348,6 +348,28 @@ function imprintDisplayForRecord(record, familyMap) {
   };
 }
 
+/**
+ * Compact Published-in / In-proceedings line for search and list UIs.
+ *
+ * Prefers the proceedings slot when present; otherwise Published in.
+ * Does not surface Course (detail-only). Label strings are i18n message
+ * ids matching detail-page row titles (`Published in`, `In proceedings`).
+ *
+ * @param {object} record
+ * @param {Record<string, string>|null|undefined} [familyMap]
+ * @returns {{ label: string, html: string }|null}
+ */
+function publishedInLineForRecord(record, familyMap) {
+  const display = imprintDisplayForRecord(record, familyMap);
+  if (display.inProceedings) {
+    return { label: "In proceedings", html: display.inProceedings };
+  }
+  if (display.publishedIn) {
+    return { label: "Published in", html: display.publishedIn };
+  }
+  return null;
+}
+
 export {
   getImprint,
   getResourceTypeId,
@@ -357,4 +379,5 @@ export {
   formatJournalCitation,
   isJournalLikeResourceType,
   imprintDisplayForRecord,
+  publishedInLineForRecord,
 };
