@@ -456,7 +456,7 @@ describe("imprintDisplayForRecord", () => {
     });
   });
 
-  it("omits citations for thesis/default families but still surfaces discrete fields", () => {
+  it("omits citations for thesis/presentation families but still surfaces discrete fields", () => {
     expect(
       imprintDisplayForRecord(
         recordWith("textDocument-thesis", {
@@ -494,19 +494,67 @@ describe("imprintDisplayForRecord", () => {
     });
   });
 
-  it("omits citations for unknown resource types; discrete fields still surface", () => {
+  it("builds Published in for default-family types (journal, then imprint, then project title)", () => {
     expect(
       imprintDisplayForRecord(
-        recordWith("other-somethingWeird", {
-          custom_fields: { "imprint:imprint": fullImprint },
+        recordWith("textDocument-onlinePublication", {
+          metadata: { publication_date: "2024-01-15" },
+          custom_fields: {
+            "journal:journal": {
+              title: "Parent Site",
+              volume: 3,
+              pages: "10-12",
+            },
+            "imprint:imprint": fullImprint,
+            "kcr:project_title": "Ignored Project",
+          },
         }),
       ),
     ).toEqual({
-      publishedIn: null,
+      publishedIn: "<em>Parent Site</em>, vol. 3, 2024, pp. 10-12",
       inProceedings: null,
       isbn: "978-1-234567-89-0",
       issn: null,
       place: "London",
+      course: null,
+      suppressPublicationDate: true,
+    });
+    expect(
+      imprintDisplayForRecord(
+        recordWith("other-somethingWeird", {
+          custom_fields: {
+            "imprint:imprint": fullImprint,
+            "kcr:project_title": "Ignored Project",
+          },
+        }),
+      ),
+    ).toEqual({
+      publishedIn: "<em>Container Title</em>, pp. 99-101",
+      inProceedings: null,
+      isbn: "978-1-234567-89-0",
+      issn: null,
+      place: "London",
+      course: null,
+      suppressPublicationDate: false,
+    });
+    expect(
+      imprintDisplayForRecord(
+        recordWith("textDocument-onlinePublication", {
+          custom_fields: {
+            "imprint:imprint": {
+              title: "https://example.org/parent",
+              place: "Remote",
+            },
+            "kcr:project_title": "My Online Project",
+          },
+        }),
+      ),
+    ).toEqual({
+      publishedIn: "<em>My Online Project</em>",
+      inProceedings: null,
+      isbn: null,
+      issn: null,
+      place: "Remote",
       course: null,
       suppressPublicationDate: false,
     });

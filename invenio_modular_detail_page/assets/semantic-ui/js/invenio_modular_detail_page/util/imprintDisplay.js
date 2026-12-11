@@ -3,8 +3,10 @@
  *
  * Builds labeled-row values from raw custom fields (`imprint:imprint`,
  * `journal:journal`), not from condensed `ui.publishing_information` blobs.
- * Resource-type family only chooses citation source and slot; discrete
+ * Resource-type family chooses citation source and slot; discrete
  * Place / ISBN / ISSN are always surfaced when present (layout decides rows).
+ * The `default` family still builds Published in: journal title, else imprint
+ * container title, else `kcr:project_title`.
  *
  * Citation fragments follow MLA container-segment conventions (not full
  * citations): italicized title, `vol.` / `no.` / `p.`/`pp.`, year
@@ -296,11 +298,24 @@ function isJournalLikeResourceType(resourceTypeId, familyMap) {
 }
 
 /**
+ * Italicized title-only Published-in fragment (e.g. project title fallback).
+ *
+ * @param {string} title
+ * @returns {string}
+ */
+function formatTitleOnlyCitation(title) {
+  return `<em>${escapeHtml(title)}</em>`;
+}
+
+/**
  * Map a record to imprint/journal/course display values.
  *
  * Family selects citation source and slot (`publishedIn` vs `inProceedings`)
  * and whether to assemble a Course line. Discrete Place / ISBN / ISSN come
  * from the raw fields when present; layout subsections decide which rows appear.
+ *
+ * For `default`, Published in prefers journal citation, then imprint container,
+ * then italicized `kcr:project_title`.
  *
  * @param {object} record
  * @param {Record<string, string>|null|undefined} [familyMap]
@@ -335,6 +350,20 @@ function imprintDisplayForRecord(record, familyMap) {
       customFields["kcr:sponsoring_institution"],
       customFields["kcr:discipline"],
     );
+  } else if (family === "default") {
+    const year = publicationYearFromRecord(record);
+    publishedIn = formatJournalCitation(journal, year);
+    if (publishedIn) {
+      suppressPublicationDate = Boolean(year);
+    } else {
+      publishedIn = formatContainerCitation(imprint, kcrEdition);
+      if (!publishedIn) {
+        const projectTitle = trimmedField(customFields["kcr:project_title"]);
+        if (projectTitle) {
+          publishedIn = formatTitleOnlyCitation(projectTitle);
+        }
+      }
+    }
   }
 
   return {

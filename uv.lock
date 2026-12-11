@@ -1993,7 +1993,7 @@ wheels = [
 
 [[package]]
 name = "invenio-modular-detail-page"
-version = "0.5.2"
+version = "0.5.3"
 source = { editable = "." }
 dependencies = [
     { name = "invenio-app-rdm" },

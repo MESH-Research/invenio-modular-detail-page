@@ -1,5 +1,11 @@
 # Changes
 
+## 0.5.4 (2026-12-11)
+
+- **Details display**: Update default display family configuration to include a
+  "published in" string if appropriate titles are available (journal, imprint,
+  or kcr:project_title).
+
 ## 0.5.3 (2026-12-10)
 
 - **Published-in**: Add central utilities for generating composite publication
