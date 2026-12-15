@@ -89,8 +89,7 @@ function replaceVideoJsErrorWithFallback(doc, { downloadUrl, message, downloadLa
   const panel = doc.createElement("div");
   panel.id = "kcworks-preview-media-fallback";
   panel.setAttribute("role", "alert");
-  panel.style.cssText =
-    "padding:1.5rem 1rem;text-align:center;font-family:inherit;color:#1b1c1d;";
+  panel.style.cssText = "padding:1.5rem 1rem;text-align:center;font-family:inherit;color:#1b1c1d;";
 
   const text = doc.createElement("p");
   text.textContent = message;
@@ -238,9 +237,7 @@ const FilePreview = ({
     : "no-preview";
   const currentIsPreviewable = previewableExtensions?.includes(fileExtension);
   const previewDomId = isFilesTabPreview ? "preview-iframe-files" : "preview-iframe";
-  const sectionDomId = isFilesTabPreview
-    ? "record-file-preview-files"
-    : "record-file-preview";
+  const sectionDomId = isFilesTabPreview ? "record-file-preview-files" : "record-file-preview";
 
   useEffect(() => {
     if (!shouldLazyMount || iframeReady) {
@@ -324,7 +321,7 @@ const FilePreview = ({
         )
       ) : null}
       {!!hasFiles && permissions.can_read_files && (
-        <section id={sectionDomId} aria-label={i18next.t("File preview")}>
+        <section id={sectionDomId} aria-label={i18next.t("File preview")} className="rel-mt-1">
           {!!hasPreviewableFiles && files.length > 1 && (
             <FileListDropdownMenu
               icon="dropdown"

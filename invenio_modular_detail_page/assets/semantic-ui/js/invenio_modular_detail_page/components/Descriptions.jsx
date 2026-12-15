@@ -81,7 +81,11 @@ const Descriptions = ({ description, additionalDescriptions, hasFiles, permissio
               );
             })}
           {showToggle && (
-            <Button onClick={!open ? expand : collapse} size="tiny" className="show-less mt-10">
+            <Button
+              onClick={!open ? expand : collapse}
+              size="tiny"
+              className="show-less mt-10 mb-0"
+            >
               {!open ? i18next.t("Show more") : i18next.t("Show less")}
             </Button>
           )}
