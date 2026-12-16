@@ -26,12 +26,13 @@ const FilePreviewWrapper = (props) => {
     totalFileSize,
   } = props;
 
-  const globusEndpointId = record?.custom_fields?.["kcr:remote_data_collection"];
+  const globusCollectionInfo = record?.custom_fields?.["kcr:remote_data_collection"];
+  const hasGlobusGuestCollection = !!globusCollectionInfo?.guest_collection_id;
 
   return (
     <Overridable id="InvenioModularDetailPage.FilePreviewWrapper.layout" {...props}>
-      {globusEndpointId ? (
-        <GlobusDetailViewer endpointId={globusEndpointId} {...props} />
+      {hasGlobusGuestCollection ? (
+        <GlobusDetailViewer globusCollectionInfo={globusCollectionInfo} {...props} />
       ) : hasFiles ? (
         <FilePreview
           activePreviewFile={activePreviewFile}
