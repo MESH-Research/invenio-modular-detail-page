@@ -33,7 +33,7 @@ const GlobusDetailViewer = ({ globusCollectionInfo, ...filePreviewProps }) => {
 
   if (status === GLOBUS_LOADING_STATES.GLOBUS_LOADING) {
     return (
-      <div style={{ padding: "40px", textAlign: "center" }}>
+      <div style={{ textAlign: "center" }} className="rel-p-2">
         <Loader active inline="centered" content="Loading Globus collection..." />
       </div>
     );
@@ -41,7 +41,7 @@ const GlobusDetailViewer = ({ globusCollectionInfo, ...filePreviewProps }) => {
 
   if (status === GLOBUS_LOADING_STATES.KCWORKS_SESSION_EXPIRED) {
     return (
-      <Message info icon style={{ marginBottom: "20px" }}>
+      <Message info icon className="rel-mb-2 rel-mt-1">
         <Icon name="sign in" />
         <Message.Content>
           <Message.Header>KCWorks session expired</Message.Header>
@@ -54,7 +54,7 @@ const GlobusDetailViewer = ({ globusCollectionInfo, ...filePreviewProps }) => {
 
   if (status === GLOBUS_LOADING_STATES.GLOBUS_NEED_AUTH) {
     return (
-      <Message warning icon style={{ marginBottom: "20px" }}>
+      <Message info icon className="rel-mb-2 rel-mt-1">
         <Icon name="plug" />
         <Message.Content>
           <Message.Header>Connect your Globus account to view these files</Message.Header>
@@ -67,7 +67,7 @@ const GlobusDetailViewer = ({ globusCollectionInfo, ...filePreviewProps }) => {
 
   if (status === GLOBUS_LOADING_STATES.GLOBUS_NEED_CONSENT) {
     return (
-      <Message warning icon style={{ marginBottom: "20px" }}>
+      <Message info icon className="rel-mb-2 rel-mt-1">
         <Icon name="key" />
         <Message.Content>
           <Message.Header>Additional Globus consent required</Message.Header>
@@ -85,7 +85,7 @@ const GlobusDetailViewer = ({ globusCollectionInfo, ...filePreviewProps }) => {
   if (status === GLOBUS_LOADING_STATES.GLOBUS_NO_PERMISSION) {
     return (
       <>
-        <Message warning icon style={{ marginBottom: "20px" }}>
+        <Message icon className="rel-mb-2 rel-mt-1">
           <Icon name="lock" />
           <Message.Content>
             <Message.Header>Permission Denied</Message.Header>
@@ -108,7 +108,7 @@ const GlobusDetailViewer = ({ globusCollectionInfo, ...filePreviewProps }) => {
 
   if (status === GLOBUS_LOADING_STATES.GLOBUS_ERROR) {
     return (
-      <Message negative icon style={{ marginBottom: "20px" }}>
+      <Message negative icon className="rel-mb-2 rel-mt-1">
         <Icon name="warning sign" />
         <Message.Content>
           <Message.Header>Could not load Globus collection</Message.Header>
