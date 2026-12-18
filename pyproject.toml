@@ -4,7 +4,7 @@ requires = ["babel>2.8", "setuptools>=83", "wheel"]
 
 [project]
 name = "invenio-modular-detail-page"
-version = "0.5.4"
+version = "0.5.5"
 description = "InvenioRDM extension that adds a modular record detail page"
 readme = "README.md"
 keywords = ["invenio", "modular", "ui"]
@@ -48,6 +48,9 @@ packages.find.include = ["invenio_modular_detail_page*"]
 packages.find.exclude = ["tests*", "docs*", "scripts*", "node_modules*"]
 
 [tool.uv]
+# Keep vulnerable upstream orjson out of the resolve; meteorjson[orjson]
+# provides an import hook for third-party `import orjson` callers.
+exclude-dependencies = ["orjson"]
 sources.invenio-rdm-records = { path = "../invenio-rdm-records", editable = true }
 
 [tool.ruff]
@@ -156,7 +159,7 @@ ini_options.testpaths = ["docs", "tests", "invenio_modular_detail_page"]
 run.omit = []
 
 [tool.bumpversion]
-current_version = "0.5.4"
+current_version = "0.5.5"
 parse = "(?P<major>\\d+)\\.(?P<minor>\\d+)\\.(?P<patch>\\d+)(?:-(?P<pre_l>[a-zA-Z]+)(?P<pre_n>\\d+))?"
 serialize = [
   # "{major}.{minor}.{patch}-{pre_l}{pre_n}",

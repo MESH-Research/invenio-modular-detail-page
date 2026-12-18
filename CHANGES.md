@@ -1,5 +1,9 @@
 # Changes
 
+## 0.5.5 (2026-12-18)
+
+- **Security**: Ensure transitive orjson dependency is excluded.
+
 ## 0.5.4 (2026-12-11)
 
 - **Details display**: Update default display family configuration to include a
