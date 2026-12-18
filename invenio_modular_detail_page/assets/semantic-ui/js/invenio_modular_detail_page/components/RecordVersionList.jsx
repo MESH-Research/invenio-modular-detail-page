@@ -140,7 +140,7 @@ const VersionsContentDropdown = ({
           {isPreview ? (
             <>
               {i18next.t("Preview")}
-              <Icon name="eye" />
+              <Icon name="eye" className="mr-10" />
             </>
           ) : (
             <>

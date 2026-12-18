@@ -124,7 +124,7 @@ const GlobusDetailViewer = ({ globusCollectionInfo, ...filePreviewProps }) => {
     return (
       <div className="globus-details-viewer mt-15">
         <Header as="h4" attached="top">
-          <Header.Subheader>Globus guest collection</Header.Subheader>
+          <Header.Subheader className="mb-10">Globus guest collection</Header.Subheader>
           {title}
           {guestCollectionId && (
             <Header.Subheader className="inline ml-15">
