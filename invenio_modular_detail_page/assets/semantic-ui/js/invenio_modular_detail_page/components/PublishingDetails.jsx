@@ -72,7 +72,7 @@ function isHiddenPublisher(publisher) {
 
 function getCustomFieldComponents({ sectionFields, customFields, detailOrder }) {
   if (detailOrder) {
-    sectionFields = detailOrder.map(({ section, subsections }) =>
+    sectionFields = detailOrder.map(({ section }) =>
       sectionFields.find((fieldCfg) => fieldCfg.field === section)
     );
   }
@@ -87,7 +87,7 @@ function getCustomFieldComponents({ sectionFields, customFields, detailOrder }) 
         )?.subsections;
         if (orderSubsections) {
           entries = orderSubsections.reduce((acc, { section }) => {
-            const match = entries.find(([key, value]) => key === section);
+            const match = entries.find(([key]) => key === section);
             return match ? [...acc, match] : acc;
           }, []);
         }
@@ -126,7 +126,7 @@ function getCustomFieldComponents({ sectionFields, customFields, detailOrder }) 
 const References = ({ references, identifierSchemes }) => {
   return (
     <>
-      {references.map(({ reference, identifier, scheme }, index) => (
+      {references.map(({ reference, identifier, scheme }) => (
         <dd>
           {reference.reference}
           {identifier &&
@@ -140,7 +140,7 @@ const References = ({ references, identifierSchemes }) => {
 const AdditionalDates = ({ dates }) => {
   return (
     <>
-      {dates.map(({ type, date: dateValue, description }, index) => (
+      {dates.map(({ type, date: dateValue, description }) => (
         <React.Fragment key={type.title_l10n}>
           <dt className="ui tiny header">{type.title_l10n}</dt>
           <dd>
@@ -206,24 +206,29 @@ function Funding({ funding }) {
 function IdentifiersForGroup({ identifiers, identifierSchemes, landingUrls }) {
   return (
     <>
-      {identifiers.map(({ scheme, identifier, resource_type }) => (
-        <dd key={identifier}>
-          {scheme && <span className="text-muted">{`${identifierSchemes[scheme]}: `}</span>}
-          {identifier && (
-            <>
+      {identifiers.map(({ scheme, identifier, resource_type }) => {
+        if (!identifier || !scheme) return null;
+        const pidUrl = toPidUrl(identifier, scheme, landingUrls);
+        const schemeLabel = identifierSchemes?.[scheme] ?? scheme;
+        return (
+          <dd key={identifier}>
+            <span className="text-muted">{`${schemeLabel}: `}</span>
+            {pidUrl ? (
               <a
-                href={toPidUrl(identifier, scheme, landingUrls)}
+                href={pidUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={i18next.t("Opens in new tab")}
               >
                 {identifier}
               </a>
-              {resource_type && ` (${resource_type.title_l10n})`}
-            </>
-          )}
-        </dd>
-      ))}
+            ) : (
+              <span>{identifier}</span>
+            )}
+            {resource_type && ` (${resource_type.title_l10n})`}
+          </dd>
+        );
+      })}
     </>
   );
 }
@@ -250,7 +255,16 @@ function RelatedIdentifiers({ relatedIdentifiers, identifierSchemes, landingUrls
   );
 }
 
-const DOITextLink = ({ doi, doiLink, workDoi }) => {
+const ISBNLink = ({ isbn, landingUrls }) => (
+  <>
+    <dt className="ui tiny header">ISBN</dt>
+    <dd>
+      <a href={toPidUrl(isbn, "isbn", landingUrls)}>{isbn}</a>
+    </dd>
+  </>
+);
+
+const DOITextLink = ({ doi, workDoi }) => {
   const defaultCopyMessage = "Copy the DOI to your clipboard for pasting.";
   const [copyMessage, setCopyMessage] = useState(defaultCopyMessage);
 
@@ -440,9 +454,7 @@ const BookSeries = ({ series }) => {
     <React.Fragment key="book-series">
       <dt className="ui tiny header">{i18next.t("Series")}</dt>
       {entries.map(({ series_title: title, series_volume: volume }, index) => {
-        const line = [title, volume ? `vol. ${volume}` : null]
-          .filter(Boolean)
-          .join(", ");
+        const line = [title, volume ? `vol. ${volume}` : null].filter(Boolean).join(", ");
         return <dd key={`${title || "series"}-${volume || index}`}>{line}</dd>;
       })}
     </React.Fragment>
@@ -459,7 +471,6 @@ const BookSeries = ({ series }) => {
  * @returns Array of objects with title and value. The values are React components.
  */
 const getDetailsComponents = ({
-  customFieldsUi,
   detailDisplayTypeToFamily,
   detailOrder,
   doiBadgeUrl,
@@ -532,9 +543,7 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("Discipline"),
-      value: record.custom_fields["kcr:discipline"]
-        ? record.custom_fields["kcr:discipline"]
-        : null,
+      value: record.custom_fields["kcr:discipline"] ? record.custom_fields["kcr:discipline"] : null,
     },
     {
       // Non-thesis "Discipline details" panel (thesis uses Awarding department).
@@ -546,9 +555,7 @@ const getDetailsComponents = ({
     {
       // Instructional Details tab (thesis panel keeps "Discipline").
       title: i18next.t("Department or discipline"),
-      value: record.custom_fields["kcr:discipline"]
-        ? record.custom_fields["kcr:discipline"]
-        : null,
+      value: record.custom_fields["kcr:discipline"] ? record.custom_fields["kcr:discipline"] : null,
     },
     {
       title: i18next.t("Chapter label"),
@@ -633,7 +640,9 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("ISBN"),
-      value: imprintDisplay.isbn,
+      value: imprintDisplay.isbn ? (
+        <ISBNLink isbn={imprintDisplay.isbn} landingUrls={landingUrls} />
+      ) : null,
     },
     {
       title: i18next.t("ISSN"),
@@ -651,9 +660,7 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("Formats"),
-      value: record.metadata.formats?.length
-        ? record.metadata.formats.join(", ")
-        : null,
+      value: record.metadata.formats?.length ? record.metadata.formats.join(", ") : null,
     },
     {
       title: i18next.t("Languages"),
@@ -695,9 +702,7 @@ const getDetailsComponents = ({
     },
     {
       title: i18next.t("Publisher"),
-      value: isHiddenPublisher(record.metadata.publisher)
-        ? null
-        : record.metadata.publisher,
+      value: isHiddenPublisher(record.metadata.publisher) ? null : record.metadata.publisher,
     },
     {
       title: i18next.t("Published in"),
@@ -887,8 +892,6 @@ const PublishingDetails = ({
   landingUrls,
   localizedStats,
   record,
-  section,
-  show: showWhole,
   showDecimalSizes,
   showAccordionIcons = false,
   subsections: accordionSections,
@@ -1008,17 +1011,14 @@ function PublishingDetailsAccordionPanel({
   showAccordionIcons = false,
 }) {
   const contentRef = useRef(null);
-  const { isAnimating, expand, collapse } = useMeasuredHeightAnimation(
-    contentRef,
-    {
-      open,
-      onOpen: () => onOpen(index),
-      onClose: () => onClose(index),
-      // Lift CSS `height: 0` briefly so scrollHeight is the full open size.
-      // (Parent must also stay `display: block` when closed — see accordion.overrides.)
-      openMeasure: { addClass: "details-height-animating" },
-    }
-  );
+  const { isAnimating, expand, collapse } = useMeasuredHeightAnimation(contentRef, {
+    open,
+    onOpen: () => onOpen(index),
+    onClose: () => onClose(index),
+    // Lift CSS `height: 0` briefly so scrollHeight is the full open size.
+    // (Parent must also stay `display: block` when closed — see accordion.overrides.)
+    openMeasure: { addClass: "details-height-animating" },
+  });
   // Keep `.active` (background) through the close tween; padding lives on the
   // inner `.details-list` so it clips with height instead of leftover strip.
   const contentActive = open || isAnimating;
@@ -1032,9 +1032,7 @@ function PublishingDetailsAccordionPanel({
         onClick={() => (open ? collapse() : expand())}
         className={`${title.content} ${show}`}
       >
-        <Icon
-          name={!!title.icon && !!showAccordionIcons ? title.icon : "dropdown"}
-        />
+        <Icon name={!!title.icon && !!showAccordionIcons ? title.icon : "dropdown"} />
         {title.content}
       </Accordion.Title>
       <div

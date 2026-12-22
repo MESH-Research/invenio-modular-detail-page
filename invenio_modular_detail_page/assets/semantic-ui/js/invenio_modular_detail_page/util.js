@@ -29,17 +29,7 @@ const formatBytes = (bytes, decimals = 2) => {
   if (!+bytes) return "0 Bytes";
   const k = 1024;
   const dm = decimals < 0 ? 0 : decimals;
-  const sizes = [
-    "Bytes",
-    "KiB",
-    "MiB",
-    "GiB",
-    "TiB",
-    "PiB",
-    "EiB",
-    "ZiB",
-    "YiB",
-  ];
+  const sizes = ["Bytes", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 };
@@ -47,17 +37,18 @@ const formatBytes = (bytes, decimals = 2) => {
 // FIXME: duplicating idutils/__init__.py:to_url which calls
 // idutils/__init__.py:normalize_pid but we aren't doing the normalization
 function toPidUrl(pid, scheme, landingUrls) {
+  const normalPID = pid.toLowerCase().trim();
   if (landingUrls.hasOwnProperty(scheme)) {
-    if (scheme === "gnd" && pid.startsWith("gnd:")) {
+    if (scheme === "gnd" && normalPID.startsWith("gnd:")) {
       pid = pid.slice("gnd:".length);
     }
-    if (scheme === "urn" && !pid.toLowerCase().startsWith("urn:nbn:")) {
+    if (scheme === "urn" && !normalPID.startsWith("urn:nbn:")) {
       return "";
     }
     if (scheme === "ascl") {
       pid = pid.split(":")[1];
     }
-    if (scheme === "viaf" && pid.startsWith("viaf:")) {
+    if (scheme === "viaf" && normalPID.startsWith("viaf:")) {
       pid = pid.slice("viaf:".length);
     }
     return `${landingUrls[scheme]}${pid}`;

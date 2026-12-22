@@ -1,5 +1,11 @@
 # Changes
 
+## 0.5.6 (2026-12-18)
+
+- **Publishing details**: Make ISBN identifiers link properly to an ISBN
+  resolver (wikipedia) and make identifiers generally omit the anchor element if
+  no landing page link format is available for the identifier.
+
 ## 0.5.5 (2026-12-18)
 
 - **Security**: Ensure transitive orjson dependency is excluded.
