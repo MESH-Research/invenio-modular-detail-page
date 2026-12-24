@@ -20,8 +20,9 @@ const DraftBackButton = ({ show }) => {
       <Button
         fluid
         icon="angle left"
+        labelPosition="right"
         content={i18next.t("Back to edit")}
-        className="icon right secondary basic left aligned"
+        className="secondary basic left aligned transparent-label"
         onClick={() => {
           window.location.href = backPage;
         }}

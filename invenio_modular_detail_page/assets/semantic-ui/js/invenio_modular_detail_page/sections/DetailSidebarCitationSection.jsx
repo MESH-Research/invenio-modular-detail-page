@@ -76,7 +76,8 @@ const CitationSection = (props) => {
           trigger={
             <Button
               fluid
-              className="right icon left aligned"
+              labelPosition="right"
+              className="left aligned transparent-label"
               content={i18next.t("Cite this")}
               icon="quote right"
             ></Button>
